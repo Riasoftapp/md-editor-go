@@ -1,0 +1,17 @@
+# Build outputs
+bin/
+build/bin/
+*.exe
+*.syso
+frontend/dist/
+frontend/node_modules/
+
+# Runtime / user portable config
+md-viewer.ini
+md-editor.ini
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

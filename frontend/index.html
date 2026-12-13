@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MD Viewer</title>
+</head>
+<body data-file-drop-target>
+  <div id="app" class="app-shell">
+    <!-- Top Control Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="btn-sidebar-toggle" class="icon-btn" title="Toggle Sidebar">
+          <i data-lucide="panel-left"></i>
+        </button>
+
+        <div class="dropdown">
+          <button id="btn-menu" class="btn btn-menu">
+            <i data-lucide="menu"></i>
+            <span data-i18n="menu.btn">Menu</span>
+          </button>
+          <div id="menu-dropdown" class="dropdown-menu hidden">
+            <button class="dropdown-item" data-action="new-note">
+              <i data-lucide="file-plus"></i>
+              <span data-i18n="menu.new_note">New Note (Ctrl+N)</span>
+            </button>
+            <button class="dropdown-item" data-action="open-files">
+              <i data-lucide="folder-open"></i>
+              <span data-i18n="controls.open">Open File...</span>
+            </button>
+            <div class="dropdown-sep"></div>
+            <button class="dropdown-item" data-action="save">
+              <i data-lucide="save"></i>
+              <span data-i18n="menu.save">Save (Ctrl+S)</span>
+            </button>
+            <button class="dropdown-item" data-action="save-as">
+              <i data-lucide="file-down"></i>
+              <span data-i18n="menu.save_as">Save As... (Ctrl+Shift+S)</span>
+            </button>
+            <button class="dropdown-item" data-action="rename">
+              <i data-lucide="pencil"></i>
+              <span data-i18n="menu.rename">Rename Note</span>
+            </button>
+            <div class="dropdown-sep"></div>
+            <button class="dropdown-item" data-action="import-files">
+              <i data-lucide="file-input"></i>
+              <span data-i18n="menu.import_files">Import Files (.md)...</span>
+            </button>
+            <button class="dropdown-item" data-action="import-folder">
+              <i data-lucide="folder-input"></i>
+              <span data-i18n="menu.import_folder">Import Folder...</span>
+            </button>
+            <button class="dropdown-item" data-action="export-zip">
+              <i data-lucide="archive"></i>
+              <span data-i18n="menu.export_zip">Export All Notes (.zip)</span>
+            </button>
+            <div class="dropdown-sep"></div>
+            <button class="dropdown-item" data-action="find-replace">
+              <i data-lucide="search"></i>
+              <span data-i18n="menu.find_replace">Find / Replace (Ctrl+F)</span>
+            </button>
+            <button class="dropdown-item" data-action="toggle-theme">
+              <i data-lucide="sun-moon"></i>
+              <span data-i18n="menu.theme">Toggle Theme</span>
+            </button>
+            <button class="dropdown-item" data-action="open-settings">
+              <i data-lucide="settings"></i>
+              <span data-i18n="menu.settings">Settings</span>
+            </button>
+            <div class="dropdown-sep"></div>
+            <button class="dropdown-item" data-action="open-help">
+              <i data-lucide="help-circle"></i>
+              <span data-i18n="menu.help">Help</span>
+            </button>
+            <button class="dropdown-item" data-action="open-about">
+              <i data-lucide="info"></i>
+              <span data-i18n="menu.about">About</span>
+            </button>
+          </div>
+        </div>
+
+        <button id="btn-open" class="btn">
+          <i data-lucide="folder-open"></i>
+          <span data-i18n="controls.open">Open File...</span>
+        </button>
+
+        <button id="btn-save" class="btn btn-primary" title="Ctrl+S">
+          <i data-lucide="save"></i>
+          <span data-i18n="controls.save">Save</span>
+        </button>
+
+        <button id="btn-save-as" class="btn" title="Ctrl+Shift+S">
+          <i data-lucide="file-down"></i>
+          <span data-i18n="controls.save_as">Save As</span>
+        </button>
+      </div>
+
+      <div class="topbar-center">
+        <div class="mode-switch" role="group" aria-label="View mode">
+          <button id="btn-mode-viewer" class="mode-btn">
+            <i data-lucide="eye"></i>
+            <span data-i18n="viewer.btn">Viewer</span>
+          </button>
+          <button id="btn-mode-editor" class="mode-btn">
+            <i data-lucide="edit-3"></i>
+            <span data-i18n="editor.btn">Edit</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="global-search">
+          <input
+            id="global-search-input"
+            type="text"
+            data-i18n-placeholder="search.placeholder"
+            placeholder="Search content..."
+          />
+          <button id="btn-global-search" class="btn btn-sm" data-i18n="controls.go">Go</button>
+        </div>
+
+        <button id="btn-theme" class="icon-btn" title="Toggle Theme">
+          <i data-lucide="moon"></i>
+        </button>
+
+        <button id="btn-settings" class="icon-btn" title="Settings">
+          <i data-lucide="settings"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Tabs Bar -->
+    <nav class="tabs-bar">
+      <div id="tabs-list" class="tabs-list" role="tablist"></div>
+      <button id="btn-new-tab" class="icon-btn tab-add-btn" title="New Note (Ctrl+N)">
+        <i data-lucide="plus"></i>
+      </button>
+    </nav>
+
+    <!-- Formatting Toolbar (Visible in Edit Mode) -->
+    <div id="formatting-toolbar" class="format-bar">
+      <button class="fmt-btn" data-fmt="h1" title="Heading 1">H1</button>
+      <button class="fmt-btn" data-fmt="h2" title="Heading 2">H2</button>
+      <button class="fmt-btn" data-fmt="h3" title="Heading 3">H3</button>
+      <span class="fmt-sep"></span>
+      <button class="fmt-btn" data-fmt="bold" title="Bold (Ctrl+B)"><i data-lucide="bold"></i></button>
+      <button class="fmt-btn" data-fmt="italic" title="Italic (Ctrl+I)"><i data-lucide="italic"></i></button>
+      <button class="fmt-btn" data-fmt="strike" title="Strikethrough"><i data-lucide="strikethrough"></i></button>
+      <button class="fmt-btn" data-fmt="code" title="Inline Code"><i data-lucide="code"></i></button>
+      <button class="fmt-btn" data-fmt="codeblock" title="Code Block"><i data-lucide="file-code"></i></button>
+      <span class="fmt-sep"></span>
+      <button class="fmt-btn" data-fmt="ul" title="Bullet List"><i data-lucide="list"></i></button>
+      <button class="fmt-btn" data-fmt="ol" title="Numbered List"><i data-lucide="list-ordered"></i></button>
+      <button class="fmt-btn" data-fmt="task" title="Task List"><i data-lucide="check-square"></i></button>
+      <button class="fmt-btn" data-fmt="quote" title="Blockquote"><i data-lucide="quote"></i></button>
+      <span class="fmt-sep"></span>
+      <button class="fmt-btn" data-fmt="link" title="Insert Link"><i data-lucide="link"></i></button>
+      <button class="fmt-btn" data-fmt="table" title="Insert Table"><i data-lucide="table"></i></button>
+      <button class="fmt-btn" data-fmt="hr" title="Horizontal Rule"><i data-lucide="minus"></i></button>
+      <span class="fmt-sep"></span>
+      <button class="fmt-btn" data-fmt="find" title="Find / Replace (Ctrl+F)"><i data-lucide="search"></i></button>
+    </div>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <!-- Collapsible Sidebar -->
+      <aside id="sidebar" class="sidebar collapsed">
+        <div class="sidebar-header">
+          <span class="sidebar-title" data-i18n="sidebar.title">Notes</span>
+          <select id="sidebar-sort" class="sidebar-sort" aria-label="Sort notes">
+            <option value="modified">Modified</option>
+            <option value="name">Name (A-Z)</option>
+            <option value="created">Created</option>
+          </select>
+        </div>
+
+        <div class="sidebar-tags">
+          <div class="sidebar-tags-head">
+            <span data-i18n="sidebar.tags">Tags</span>
+            <button id="btn-clear-tag" class="link-btn hidden" data-i18n="sidebar.clear">Clear</button>
+          </div>
+          <div id="tag-list" class="tag-list"></div>
+        </div>
+
+        <ul id="sidebar-note-list" class="sidebar-list"></ul>
+      </aside>
+
+      <!-- Editor + Preview Split Area -->
+      <main id="split-container" class="split-container">
+        <section id="editor-pane" class="editor-pane">
+          <div id="cm-host" class="cm-host"></div>
+        </section>
+
+        <div id="resizer" class="resizer" title="Drag to resize"></div>
+
+        <section id="preview-pane" class="preview-pane">
+          <article id="preview-content" class="markdown-body"></article>
+        </section>
+      </main>
+    </div>
+
+    <!-- Viewer Mode Floating Badge -->
+    <div id="viewer-badge" class="viewer-badge hidden">
+      <i data-lucide="eye"></i>
+      <span data-i18n="viewer.badge">Viewer Mode</span>
+    </div>
+
+    <!-- Drag & Drop Overlay -->
+    <div id="drop-overlay" class="drop-overlay hidden">
+      <div class="drop-overlay-box">
+        <i data-lucide="file-text"></i>
+        <span>Drop .md or .txt files to open in tabs</span>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Status Bar -->
+    <footer class="statusbar">
+      <div class="status-left">
+        <span id="status-filepath" class="status-filepath">Untitled</span>
+      </div>
+      <div class="status-right">
+        <span><span data-i18n="status.words">Words</span>: <strong id="status-words">0</strong></span>
+        <span class="status-sep">|</span>
+        <span><span data-i18n="status.chars">Chars</span>: <strong id="status-chars">0</strong></span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="modal-settings" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 data-i18n="settings.title">Settings</h2>
+        <button class="icon-btn modal-close" data-close-modal="modal-settings">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label" data-i18n="settings.startup_mode">Startup Mode</label>
+          <div class="radio-group">
+            <label class="radio-card">
+              <input type="radio" name="startup-mode" value="viewer" />
+              <span data-i18n="settings.startup_viewer">Viewer Mode</span>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="startup-mode" value="edit" />
+              <span data-i18n="settings.startup_edit">Edit Mode</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" data-i18n="settings.language">Language</label>
+          <div class="inline-row">
+            <input id="settings-lang-input" type="text" class="text-input" readonly />
+            <button id="btn-lang-browse" class="btn" data-i18n="settings.browse">Browse...</button>
+            <button id="btn-lang-en" class="btn">EN</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" data-i18n="settings.file_assoc">Windows .md File Association</label>
+          <div class="assoc-box">
+            <div id="assoc-status" class="assoc-status">...</div>
+            <div class="inline-row">
+              <button id="btn-assoc-register" class="btn btn-primary" data-i18n="settings.assoc_register">
+                Set as Default for .md
+              </button>
+              <button id="btn-assoc-unregister" class="btn" data-i18n="settings.assoc_unregister">
+                Remove Association
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" data-close-modal="modal-settings" data-i18n="settings.cancel">Cancel</button>
+        <button id="btn-settings-apply" class="btn btn-primary" data-i18n="settings.apply">Apply</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search Results Modal -->
+  <div id="modal-search" class="modal-backdrop hidden">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h2 data-i18n="search.title">Search Results</h2>
+        <button class="icon-btn modal-close" data-close-modal="modal-search">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div id="search-results-body" class="modal-body search-results-body"></div>
+    </div>
+  </div>
+
+  <!-- About Modal -->
+  <div id="modal-about" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 data-i18n="menu.about">About</h2>
+        <button class="icon-btn modal-close" data-close-modal="modal-about">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="modal-body about-body">
+        <h3>MD Viewer</h3>
+        <p class="about-version">v2.0.0 — Go + Wails v3 + CodeMirror 6</p>
+        <p class="about-desc">
+          Lightweight, portable, offline-ready desktop Markdown viewer and editor with multi-tab support,
+          native Windows .md file association, and direct Save / Save As workflow.
+        </p>
+        <p>
+          <a id="about-link" href="#" class="about-link">www.riasoft.net</a>
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" data-close-modal="modal-about">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Unsaved Changes Modal -->
+  <div id="modal-unsaved" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="unsaved-title">Unsaved Changes</h2>
+      </div>
+      <div class="modal-body">
+        <p id="unsaved-message">Do you want to save changes before closing?</p>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-unsaved-cancel" class="btn">Cancel</button>
+        <button id="btn-unsaved-discard" class="btn btn-danger">Don't Save</button>
+        <button id="btn-unsaved-save" class="btn btn-primary">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

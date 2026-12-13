@@ -1,0 +1,39 @@
+# md-viewer-go — Portable Masaüstü Markdown Görüntüleyici ve Düzenleyici
+
+**Go + Wails v3 + CodeMirror 6** ile geliştirilmiş, Tauri/Rust gerektirmeyen, tamamen çevrimdışı (offline) çalışan, hafif ve taşınabilir Windows masaüstü Markdown uygulaması.
+
+## Temel Özellikler
+
+- **Çoklu `.md` Sekme (Tab) + Tek Örnek (Single Instance):** Birden fazla `.md`/`.txt` dosyasını sekme olarak açar. Uygulama zaten açıkken Windows Gezgini’nden başka bir `.md` dosyasına çift tıkladığınızda yeni pencere açmak yerine mevcut pencerede yeni sekme olarak açar.
+- **Windows `.md` Dosya İlişkisi:** **Ayarlar → Windows .md Dosya İlişkisi** üzerinden tek tıkla yönetici yetkisi gerekmeden (`HKCU`) `.md` ve `.markdown` dosyaları için varsayılan uygulama olarak kaydedilebilir veya kaldırılabilir.
+- **Seçilebilir Başlangıç Modu (Viewer / Edit):** Varsayılan olarak **Viewer** (tam ekran okuma) modunda açılır; üst çubuktan tek tıkla **Edit** (bölünmüş ekran) moduna geçilebilir. Tercih `md-viewer.ini` dosyasında (exe yanında, portable) saklanır.
+- **Gerçek Kaydet (`Ctrl+S`) ve Farklı Kaydet (`Ctrl+Shift+S`):** Diskten açılan dosyada `Save` doğrudan mevcut dosyanın üzerine yazar; `Save As` yeni bir dosyaya kaydeder. Kaydedilmemiş sekmelerde sarı nokta göstergesi ve kapatma uyarısı vardır.
+- **CodeMirror 6 Düzenleyici:** Markdown sözdizimi renklendirme, satır numaraları, çoklu imleç, yerleşik Bul/Değiştir (`Ctrl+F`), otomatik eşleştirme ve sekme bazlı geri al/yinele geçmişi.
+- **%100 Çevrimdışı & Güvenli:** `marked`, `DOMPurify` (XSS koruması) ve `lucide` ikonları yerel olarak gömülüdür; internet bağlantısı gerekmez.
+- **Çoklu Dil Desteği:** İngilizce yerleşik + harici `.lang` dosyaları (`tr`, `de`, `es`, `fr`, `it`, `la`).
+
+## Derleme ve Test
+
+```powershell
+# Portable bin\md-viewer.exe derle
+powershell -ExecutionPolicy Bypass -File .\build.ps1
+
+# Go birim testleri
+go test -v ./...
+
+# Dil dosyalarını doğrula
+node .\tests\validate-lang.mjs
+```
+
+## Kısayollar
+
+| Kısayol | İşlem |
+| :--- | :--- |
+| `Ctrl+O` | Dosya Aç (çoklu seçim) |
+| `Ctrl+S` | Kaydet (doğrudan üstüne yaz) |
+| `Ctrl+Shift+S` | Farklı Kaydet (Save As) |
+| `Ctrl+N` | Yeni Not Sekmesi |
+| `Ctrl+W` | Aktif Sekmeyi Kapat |
+| `Ctrl+F` | Bul / Değiştir |
+| `Ctrl+B` / `Ctrl+I` | Kalın / İtalik |
+| `Ctrl+Shift+E` | Viewer ↔ Edit Modu Geçişi |
