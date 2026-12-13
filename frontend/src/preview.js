@@ -1,5 +1,4 @@
-import { marked } from 'marked';
-import DOMPurify from 'dompurify';
+import { marked, DOMPurify } from 'vendor/libs';
 
 marked.setOptions({
   gfm: true,

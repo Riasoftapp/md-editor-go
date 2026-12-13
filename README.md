@@ -1,6 +1,12 @@
 # md-viewer-go — Portable Masaüstü Markdown Görüntüleyici ve Düzenleyici
 
-**Go + Wails v3 + CodeMirror 6** ile geliştirilmiş, Tauri/Rust gerektirmeyen, tamamen çevrimdışı (offline) çalışan, hafif ve taşınabilir Windows masaüstü Markdown uygulaması.
+**Go + Wails v3 + CodeMirror 6** ile geliştirilmiş, **Tauri/Rust ve Vite/npm derlemesi gerektirmeyen**, tamamen çevrimdışı (offline) çalışan, hafif ve taşınabilir Windows masaüstü Markdown uygulaması.
+
+## Mimari (Sıfır Vite / Sıfır npm Build)
+
+- `frontend/index.html` + `frontend/src/*.js` + `frontend/src/styles.css` — Saf HTML/CSS/JS ve yerleşik tarayıcı Import Map
+- `frontend/vendor/` — Yerel çevrimdışı kütüphaneler (`CodeMirror 6`, `marked`, `DOMPurify`, `lucide`, `@wailsio/runtime`)
+- `main.go` — `//go:embed all:frontend` ile doğrudan tek `.exe` içine gömer; derleme için yalnızca Go + Wails v3 yeterlidir.
 
 ## Temel Özellikler
 

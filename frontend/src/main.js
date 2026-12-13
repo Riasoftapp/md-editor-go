@@ -1,4 +1,3 @@
-import './styles.css';
 import {
   Archive,
   Bold,
@@ -35,7 +34,7 @@ import {
   Table,
   X,
   createIcons,
-} from 'lucide';
+} from 'vendor/libs';
 
 const appIcons = {
   Archive,

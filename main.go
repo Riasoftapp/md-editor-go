@@ -2,6 +2,7 @@ package main
 
 import (
 	"embed"
+	"io/fs"
 	"log"
 	"os"
 
@@ -9,10 +10,15 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/events"
 )
 
-//go:embed all:frontend/dist
-var assets embed.FS
+//go:embed all:frontend
+var rawAssets embed.FS
 
 func main() {
+	frontendFS, err := fs.Sub(rawAssets, "frontend")
+	if err != nil {
+		log.Fatal(err)
+	}
+
 	appService := NewAppService(os.Args[1:])
 
 	var app *application.App
@@ -25,7 +31,7 @@ func main() {
 			application.NewService(appService),
 		},
 		Assets: application.AssetOptions{
-			Handler: application.AssetFileServerFS(assets),
+			Handler: application.AssetFileServerFS(frontendFS),
 		},
 		SingleInstance: &application.SingleInstanceOptions{
 			UniqueID: "net.riasoft.md-viewer-go",

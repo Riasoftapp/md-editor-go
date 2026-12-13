@@ -1,21 +1,32 @@
-import { Compartment, EditorState } from '@codemirror/state';
 import {
+  Compartment,
+  EditorState,
   EditorView,
+  HighlightStyle,
+  bracketMatching,
+  closeBrackets,
+  closeBracketsKeymap,
   crosshairCursor,
+  defaultKeymap,
   drawSelection,
   dropCursor,
   highlightActiveLine,
   highlightActiveLineGutter,
+  highlightSelectionMatches,
+  history,
+  historyKeymap,
+  indentWithTab,
   keymap,
+  lezerTags as t,
   lineNumbers,
+  markdown,
+  markdownLanguage,
+  openSearchPanel,
   rectangularSelection,
-} from '@codemirror/view';
-import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
-import { markdown, markdownLanguage } from '@codemirror/lang-markdown';
-import { HighlightStyle, bracketMatching, syntaxHighlighting } from '@codemirror/language';
-import { closeBrackets, closeBracketsKeymap } from '@codemirror/autocomplete';
-import { highlightSelectionMatches, openSearchPanel, search, searchKeymap } from '@codemirror/search';
-import { tags as t } from '@lezer/highlight';
+  search,
+  searchKeymap,
+  syntaxHighlighting,
+} from 'vendor/libs';
 
 const lightHighlight = HighlightStyle.define([
   { tag: t.heading1, fontWeight: '700', fontSize: '1.35em', color: '#1d4ed8' },

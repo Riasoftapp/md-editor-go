@@ -1,9 +1,24 @@
 import { Events } from '@wailsio/runtime';
 import * as AppService from '../bindings/md-viewer-go/appservice.js';
 
+function isWailsRuntime() {
+  return typeof window !== 'undefined' && typeof window.wails !== 'undefined' || (typeof window !== 'undefined' && Boolean(window._wails?.Call));
+}
+
+async function safeCall(fn, fallback) {
+  try {
+    return await fn();
+  } catch (err) {
+    if (!isWailsRuntime()) {
+      return typeof fallback === 'function' ? fallback() : fallback;
+    }
+    throw err;
+  }
+}
+
 export const platform = {
   async getStartupFiles() {
-    const res = await AppService.GetStartupFiles();
+    const res = await safeCall(() => AppService.GetStartupFiles(), []);
     return Array.isArray(res) ? res : [];
   },
 
@@ -12,61 +27,71 @@ export const platform = {
   },
 
   async writeFile(path, content) {
-    return AppService.WriteFile(path, content);
+    return safeCall(() => AppService.WriteFile(path, content), undefined);
   },
 
   async openFilesDialog() {
-    const res = await AppService.OpenFilesDialog();
+    const res = await safeCall(() => AppService.OpenFilesDialog(), []);
     return Array.isArray(res) ? res : [];
   },
 
   async saveFileDialog(defaultFilename, defaultDir = '') {
-    return AppService.SaveFileDialog(defaultFilename, defaultDir);
+    return safeCall(() => AppService.SaveFileDialog(defaultFilename, defaultDir), '');
   },
 
   async importFolderDialog() {
-    const res = await AppService.ImportFolderDialog();
+    const res = await safeCall(() => AppService.ImportFolderDialog(), []);
     return Array.isArray(res) ? res : [];
   },
 
   async exportZipDialog(notes) {
-    return AppService.ExportZipDialog(notes);
+    return safeCall(() => AppService.ExportZipDialog(notes), '');
   },
 
   async readConfig() {
-    return AppService.ReadConfig();
+    return safeCall(() => AppService.ReadConfig(), {
+      startupType: 'viewer',
+      language: 'english',
+    });
   },
 
   async writeConfig(cfg) {
-    return AppService.WriteConfig(cfg);
+    return safeCall(() => AppService.WriteConfig(cfg), undefined);
   },
 
   async browseLangFile() {
-    return AppService.BrowseLangFile();
+    return safeCall(() => AppService.BrowseLangFile(), '');
   },
 
   async loadLangFile(langName) {
-    return AppService.LoadLangFile(langName);
+    return safeCall(() => AppService.LoadLangFile(langName), '');
   },
 
   async openURL(url) {
-    return AppService.OpenURL(url);
+    return safeCall(
+      () => AppService.OpenURL(url),
+      () => window.open(url, '_blank', 'noopener,noreferrer')
+    );
   },
 
   async setWindowTitle(title) {
-    return AppService.SetWindowTitle(title);
+    return safeCall(() => AppService.SetWindowTitle(title), undefined);
   },
 
   async getFileAssociationStatus() {
-    return AppService.GetFileAssociationStatus();
+    return safeCall(() => AppService.GetFileAssociationStatus(), {
+      supported: false,
+      registered: false,
+      exePath: '',
+    });
   },
 
   async registerFileAssociation() {
-    return AppService.RegisterFileAssociation();
+    return safeCall(() => AppService.RegisterFileAssociation(), undefined);
   },
 
   async unregisterFileAssociation() {
-    return AppService.UnregisterFileAssociation();
+    return safeCall(() => AppService.UnregisterFileAssociation(), undefined);
   },
 
   onFilesOpen(callback) {
