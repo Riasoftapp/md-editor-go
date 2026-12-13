@@ -180,6 +180,11 @@ export class MarkdownCodeEditor {
       effects: this.themeCompartment.reconfigure(buildTheme(this.isDark)),
     });
     this.suppressChange = false;
+    this.view.requestMeasure();
+  }
+
+  refresh() {
+    this.view.requestMeasure();
   }
 
   getState() {

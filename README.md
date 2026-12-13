@@ -30,7 +30,17 @@ go test -v ./...
 
 # Dil dosyalarını doğrula
 node .\tests\validate-lang.mjs
+
+# (İsteğe bağlı) Eski Tauri Markdown Editor .md kayıt defteri kalıntılarını temizle
+powershell -ExecutionPolicy Bypass -File .\clean-legacy-md-assoc.ps1
 ```
+
+## Eski Tauri `.md` İlişkisini Temizleme Adımı
+
+Sistemde daha önce eski Tauri `Markdown Editor` (`C:\myapps\md-editor\md-editor.exe`) çalıştırıldıysa, Windows’un `md_auto_file` ve `MuiCache` kayıtları "Birlikte Aç" listesinde iki adet uygulama görünmesine yol açabilir. Bunu tek seferde temizlemek için:
+
+1. `.\clean-legacy-md-assoc.ps1` betiğini çalıştırın *(yönetici yetkisi gerekmez)*.
+2. Yeni `bin\md-editor.exe`’yi açıp **Ayarlar → `Set as Default for .md`** butonuna tıklayın.
 
 ## Kısayollar
 

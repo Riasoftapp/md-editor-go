@@ -80,6 +80,7 @@ import { applyTranslations, loadLangContent, resetToEnglish, t } from './i18n.js
 
 const state = new AppState();
 let editor = null;
+let editorHydrated = false;
 let currentConfig = { startupType: 'viewer', language: 'english' };
 let pendingLanguage = 'english';
 let saveSessionTimer = null;
@@ -182,7 +183,23 @@ function updateModeUI() {
   el.btnModeEditor.classList.toggle('active', !isViewer);
   el.viewerBadge.classList.toggle('hidden', !isViewer);
   if (!isViewer && editor) {
-    editor.focus();
+    const tab = state.getActiveTab();
+    if (tab) {
+      if (
+        !tab.editorState ||
+        tab.editorState.doc.toString() !== tab.content ||
+        editor.getValue() !== tab.content
+      ) {
+        tab.editorState = editor.createState(tab.content);
+        editor.setState(tab.editorState);
+        editorHydrated = true;
+      }
+      renderMarkdown(el.previewContent, tab.content);
+    }
+    requestAnimationFrame(() => {
+      editor.refresh();
+      editor.focus();
+    });
   }
 }
 
@@ -332,10 +349,11 @@ function syncEditorAndPreviewToActiveTab() {
   const tab = state.getActiveTab();
   if (!tab) return;
 
-  if (!tab.editorState) {
+  if (!tab.editorState || tab.editorState.doc.toString() !== tab.content) {
     tab.editorState = editor.createState(tab.content);
   }
   editor.setState(tab.editorState);
+  editorHydrated = true;
   renderMarkdown(el.previewContent, tab.content);
   updateStatusBar();
   renderTabs();
@@ -344,8 +362,9 @@ function syncEditorAndPreviewToActiveTab() {
 }
 
 function persistActiveEditorState() {
+  if (!editorHydrated || !editor) return;
   const current = state.getActiveTab();
-  if (current && editor) {
+  if (current) {
     current.editorState = editor.getState();
   }
 }
