@@ -583,7 +583,7 @@ async function refreshAssocUI() {
       return;
     }
     el.btnAssocRegister.disabled = false;
-    el.btnAssocUnregister.disabled = !st.registered;
+    el.btnAssocUnregister.disabled = false;
     if (st.registered) {
       el.assocStatus.textContent = t('settings.assoc_registered');
       el.assocStatus.classList.add('registered');

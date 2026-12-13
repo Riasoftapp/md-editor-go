@@ -15,6 +15,7 @@ import (
 
 const (
 	progID          = "RiaSoft.MDEditor.Markdown"
+	legacyProgID    = "RiaSoft.MDViewer.Markdown"
 	progDescription = "Markdown Document (MD Editor)"
 )
 
@@ -31,6 +32,19 @@ func notifyShellAssocChanged() {
 	procSHChangeNotify.Call(shcneAssocChanged, shcnfIdList, 0, 0)
 }
 
+func readRegistryDefault(path string) string {
+	k, err := registry.OpenKey(registry.CURRENT_USER, path, registry.QUERY_VALUE)
+	if err != nil {
+		return ""
+	}
+	defer k.Close()
+	val, _, err := k.GetStringValue("")
+	if err != nil {
+		return ""
+	}
+	return strings.TrimSpace(val)
+}
+
 func getFileAssociationStatusPlatform() (FileAssocStatus, error) {
 	exePath, err := os.Executable()
 	if err != nil {
@@ -42,27 +56,17 @@ func getFileAssociationStatusPlatform() (FileAssocStatus, error) {
 		ExePath:   exePath,
 	}
 
-	k, err := registry.OpenKey(registry.CURRENT_USER, `Software\Classes\`+progID+`\shell\open\command`, registry.QUERY_VALUE)
-	if err != nil {
-		return status, nil
-	}
-	defer k.Close()
-
-	cmd, _, err := k.GetStringValue("")
-	if err != nil {
-		return status, nil
-	}
-
 	expected := fmt.Sprintf(`"%s" "%%1"`, exePath)
-	if strings.EqualFold(strings.TrimSpace(cmd), strings.TrimSpace(expected)) {
-		extKey, err := registry.OpenKey(registry.CURRENT_USER, `Software\Classes\.md`, registry.QUERY_VALUE)
-		if err == nil {
-			defer extKey.Close()
-			val, _, err := extKey.GetStringValue("")
-			if err == nil && val == progID {
-				status.Registered = true
-			}
-		}
+
+	// Check both ProgID and Applications\md-editor.exe (which Windows UserChoice may point to)
+	progCmd := readRegistryDefault(`Software\Classes\` + progID + `\shell\open\command`)
+	appCmd := readRegistryDefault(`Software\Classes\Applications\md-editor.exe\shell\open\command`)
+	extDefault := readRegistryDefault(`Software\Classes\.md`)
+
+	if strings.EqualFold(progCmd, expected) && extDefault == progID {
+		status.Registered = true
+	} else if strings.EqualFold(appCmd, expected) {
+		status.Registered = true
 	}
 
 	return status, nil
@@ -114,7 +118,7 @@ func registerFileAssociationPlatform() error {
 		}
 	}
 
-	// 3. Register under Applications for "Open with" menu visibility
+	// 3. Register under Applications\md-editor.exe (ensures existing Windows UserChoice points to this exe)
 	appCmdKey, _, err := registry.CreateKey(registry.CURRENT_USER, `Software\Classes\Applications\md-editor.exe\shell\open\command`, registry.SET_VALUE)
 	if err == nil {
 		_ = appCmdKey.SetStringValue("", fmt.Sprintf(`"%s" "%%1"`, exePath))
@@ -125,30 +129,47 @@ func registerFileAssociationPlatform() error {
 	return nil
 }
 
+func deleteKeyTree(paths []string) {
+	for _, sub := range paths {
+		_ = registry.DeleteKey(registry.CURRENT_USER, sub)
+	}
+}
+
 func unregisterFileAssociationPlatform() error {
 	for _, ext := range []string{".md", ".markdown"} {
 		if k, err := registry.OpenKey(registry.CURRENT_USER, `Software\Classes\`+ext, registry.QUERY_VALUE|registry.SET_VALUE); err == nil {
 			val, _, err := k.GetStringValue("")
-			if err == nil && val == progID {
+			if err == nil && (val == progID || val == legacyProgID) {
 				_ = k.DeleteValue("")
 			}
 			k.Close()
 		}
 		if owp, err := registry.OpenKey(registry.CURRENT_USER, `Software\Classes\`+ext+`\OpenWithProgids`, registry.SET_VALUE); err == nil {
 			_ = owp.DeleteValue(progID)
+			_ = owp.DeleteValue(legacyProgID)
 			owp.Close()
 		}
 	}
 
-	// Clean ProgID subkeys deepest-first
-	for _, sub := range []string{
-		`Software\Classes\` + progID + `\shell\open\command`,
-		`Software\Classes\` + progID + `\shell\open`,
-		`Software\Classes\` + progID + `\shell`,
-		`Software\Classes\` + progID + `\DefaultIcon`,
-		`Software\Classes\` + progID,
-	} {
-		_ = registry.DeleteKey(registry.CURRENT_USER, sub)
+	// Clean ProgID and legacy ProgID subkeys deepest-first
+	for _, pid := range []string{progID, legacyProgID} {
+		deleteKeyTree([]string{
+			`Software\Classes\` + pid + `\shell\open\command`,
+			`Software\Classes\` + pid + `\shell\open`,
+			`Software\Classes\` + pid + `\shell`,
+			`Software\Classes\` + pid + `\DefaultIcon`,
+			`Software\Classes\` + pid,
+		})
+	}
+
+	// Clean Applications\md-editor.exe and legacy md-viewer.exe so old Tauri/app association is also removed
+	for _, appExe := range []string{"md-editor.exe", "md-viewer.exe"} {
+		deleteKeyTree([]string{
+			`Software\Classes\Applications\` + appExe + `\shell\open\command`,
+			`Software\Classes\Applications\` + appExe + `\shell\open`,
+			`Software\Classes\Applications\` + appExe + `\shell`,
+			`Software\Classes\Applications\` + appExe,
+		})
 	}
 
 	notifyShellAssocChanged()
