@@ -22,7 +22,7 @@ export class AppConfig {
         }
         if (!("language" in $$source)) {
             /**
-             * "english" | "md-viewer-tr.lang"
+             * "english" | "md-editor-tr.lang"
              * @member
              * @type {string}
              */

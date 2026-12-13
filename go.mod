@@ -1,4 +1,4 @@
-module md-viewer-go
+module md-editor-go
 
 go 1.27.4
 

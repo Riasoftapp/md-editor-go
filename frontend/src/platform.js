@@ -1,5 +1,5 @@
 import { Events } from '@wailsio/runtime';
-import * as AppService from '../bindings/md-viewer-go/appservice.js';
+import * as AppService from '../bindings/md-editor-go/appservice.js';
 
 function isWailsRuntime() {
   return typeof window !== 'undefined' && typeof window.wails !== 'undefined' || (typeof window !== 'undefined' && Boolean(window._wails?.Call));

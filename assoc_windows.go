@@ -14,8 +14,8 @@ import (
 )
 
 const (
-	progID          = "RiaSoft.MDViewer.Markdown"
-	progDescription = "Markdown Document (MD Viewer)"
+	progID          = "RiaSoft.MDEditor.Markdown"
+	progDescription = "Markdown Document (MD Editor)"
 )
 
 var (
@@ -115,7 +115,7 @@ func registerFileAssociationPlatform() error {
 	}
 
 	// 3. Register under Applications for "Open with" menu visibility
-	appCmdKey, _, err := registry.CreateKey(registry.CURRENT_USER, `Software\Classes\Applications\md-viewer.exe\shell\open\command`, registry.SET_VALUE)
+	appCmdKey, _, err := registry.CreateKey(registry.CURRENT_USER, `Software\Classes\Applications\md-editor.exe\shell\open\command`, registry.SET_VALUE)
 	if err == nil {
 		_ = appCmdKey.SetStringValue("", fmt.Sprintf(`"%s" "%%1"`, exePath))
 		appCmdKey.Close()

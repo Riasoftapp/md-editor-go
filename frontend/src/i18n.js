@@ -1,5 +1,5 @@
 export const DEFAULT_STRINGS = {
-  'app.title': 'MD Viewer',
+  'app.title': 'MD Editor',
   'menu.btn': 'Menu',
   'menu.new_note': 'New Note (Ctrl+N)',
   'menu.rename': 'Rename Note',

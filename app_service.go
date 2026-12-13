@@ -26,7 +26,7 @@ type ExportNote struct {
 
 type AppConfig struct {
 	StartupType string `json:"startupType"` // "viewer" | "edit"
-	Language    string `json:"language"`    // "english" | "md-viewer-tr.lang"
+	Language    string `json:"language"`    // "english" | "md-editor-tr.lang"
 }
 
 type FileAssocStatus struct {
@@ -312,10 +312,10 @@ func (s *AppService) ReadConfig() (AppConfig, error) {
 		return cfg, err
 	}
 
-	// Prefer md-viewer.ini, fall back to legacy md-editor.ini if present
+	// Prefer md-editor.ini, fall back to md-viewer.ini if present
 	candidates := []string{
-		filepath.Join(exeDir, "md-viewer.ini"),
 		filepath.Join(exeDir, "md-editor.ini"),
+		filepath.Join(exeDir, "md-viewer.ini"),
 	}
 
 	var raw []byte
@@ -372,7 +372,7 @@ func (s *AppService) WriteConfig(cfg AppConfig) error {
 	}
 
 	content := fmt.Sprintf("[General]\r\nStartupType=%s\r\nLanguage=%s\r\n", startup, lang)
-	return os.WriteFile(filepath.Join(exeDir, "md-viewer.ini"), []byte(content), 0644)
+	return os.WriteFile(filepath.Join(exeDir, "md-editor.ini"), []byte(content), 0644)
 }
 
 func (s *AppService) BrowseLangFile() (string, error) {

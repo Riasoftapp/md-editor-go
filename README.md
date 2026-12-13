@@ -1,4 +1,4 @@
-# md-viewer-go — Portable Masaüstü Markdown Görüntüleyici ve Düzenleyici
+# md-editor-go — Portable Masaüstü Markdown Düzenleyici ve Görüntüleyici
 
 **Go + Wails v3 + CodeMirror 6** ile geliştirilmiş, **Tauri/Rust ve Vite/npm derlemesi gerektirmeyen**, tamamen çevrimdışı (offline) çalışan, hafif ve taşınabilir Windows masaüstü Markdown uygulaması.
 
@@ -11,8 +11,9 @@
 ## Temel Özellikler
 
 - **Çoklu `.md` Sekme (Tab) + Tek Örnek (Single Instance):** Birden fazla `.md`/`.txt` dosyasını sekme olarak açar. Uygulama zaten açıkken Windows Gezgini’nden başka bir `.md` dosyasına çift tıkladığınızda yeni pencere açmak yerine mevcut pencerede yeni sekme olarak açar.
+- **Sekme Sağ Tık Menüsü:** Dosya adını kopyala, tam yolu kopyala, klasör yolunu kopyala, bulunduğu klasörü Windows Gezgini’nde dosya seçili olarak aç.
 - **Windows `.md` Dosya İlişkisi:** **Ayarlar → Windows .md Dosya İlişkisi** üzerinden tek tıkla yönetici yetkisi gerekmeden (`HKCU`) `.md` ve `.markdown` dosyaları için varsayılan uygulama olarak kaydedilebilir veya kaldırılabilir.
-- **Seçilebilir Başlangıç Modu (Viewer / Edit):** Varsayılan olarak **Viewer** (tam ekran okuma) modunda açılır; üst çubuktan tek tıkla **Edit** (bölünmüş ekran) moduna geçilebilir. Tercih `md-viewer.ini` dosyasında (exe yanında, portable) saklanır.
+- **Seçilebilir Başlangıç Modu (Viewer / Edit):** Varsayılan olarak **Viewer** (tam ekran okuma) modunda açılır; üst çubuktan tek tıkla **Edit** (bölünmüş ekran) moduna geçilebilir. Tercih `md-editor.ini` dosyasında (exe yanında, portable) saklanır.
 - **Gerçek Kaydet (`Ctrl+S`) ve Farklı Kaydet (`Ctrl+Shift+S`):** Diskten açılan dosyada `Save` doğrudan mevcut dosyanın üzerine yazar; `Save As` yeni bir dosyaya kaydeder. Kaydedilmemiş sekmelerde sarı nokta göstergesi ve kapatma uyarısı vardır.
 - **CodeMirror 6 Düzenleyici:** Markdown sözdizimi renklendirme, satır numaraları, çoklu imleç, yerleşik Bul/Değiştir (`Ctrl+F`), otomatik eşleştirme ve sekme bazlı geri al/yinele geçmişi.
 - **%100 Çevrimdışı & Güvenli:** `marked`, `DOMPurify` (XSS koruması) ve `lucide` ikonları yerel olarak gömülüdür; internet bağlantısı gerekmez.
@@ -21,7 +22,7 @@
 ## Derleme ve Test
 
 ```powershell
-# Portable bin\md-viewer.exe derle
+# Portable bin\md-editor.exe derle
 powershell -ExecutionPolicy Bypass -File .\build.ps1
 
 # Go birim testleri

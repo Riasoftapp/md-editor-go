@@ -1,4 +1,4 @@
-﻿# MD Viewer (Go + Wails v3 — Zero Vite / Pure HTML+CSS+JS) — Build Script
+﻿# MD Editor (Go + Wails v3 — Zero Vite / Pure HTML+CSS+JS) — Build Script
 $ErrorActionPreference = "Stop"
 
 $env:PATH = "C:\Program Files\Go\bin;$env:USERPROFILE\go\bin;$env:PATH"
@@ -16,16 +16,16 @@ if ((Test-Path "build\windows\icon.ico") -and (Test-Path "build\windows\wails.ex
     if ($LASTEXITCODE -ne 0) { throw "wails3 generate syso failed" }
 }
 
-Write-Host "[3/3] Building portable bin\md-viewer.exe (Go only, no Vite/npm)..." -ForegroundColor Cyan
+Write-Host "[3/3] Building portable bin\md-editor.exe (Go only, no Vite/npm)..." -ForegroundColor Cyan
 New-Item -ItemType Directory -Path "bin" -Force | Out-Null
 $env:CGO_ENABLED = "0"
-go build -tags production -trimpath -buildvcs=false -ldflags="-w -s -H windowsgui" -o bin\md-viewer.exe .
+go build -tags production -trimpath -buildvcs=false -ldflags="-w -s -H windowsgui" -o bin\md-editor.exe .
 if ($LASTEXITCODE -ne 0) { throw "go build failed" }
 if (Test-Path "rsrc_windows_amd64.syso") { Remove-Item -Force "rsrc_windows_amd64.syso" }
 
 # Copy .lang files alongside portable exe
 Copy-Item -Path "*.lang" -Destination "bin\" -Force
 
-$exe = Get-Item "bin\md-viewer.exe"
+$exe = Get-Item "bin\md-editor.exe"
 $sizeMB = [math]::Round($exe.Length / 1MB, 2)
 Write-Host "`nDone! Output: $($exe.FullName) ($sizeMB MB)" -ForegroundColor Green

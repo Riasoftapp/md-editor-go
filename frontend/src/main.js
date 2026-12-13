@@ -1029,7 +1029,7 @@ async function bootstrap() {
   } else if (!restored || state.tabs.length === 0) {
     const welcome = state.createTab({
       title: 'Welcome.md',
-      content: `# MD Viewer\n\n- **Open multiple \`.md\` files** as tabs (or drag & drop them onto this window).\n- **Viewer / Edit** mode switch in the top bar (startup mode is stored in \`md-viewer.ini\`).\n- **Save (\`Ctrl+S\`)** overwrites the opened file directly; **Save As (\`Ctrl+Shift+S\`)** saves to a new file.\n- Enable **Windows \`.md\` file association** from **Settings** (no admin rights required).\n`,
+      content: `# MD Editor\n\n- **Open multiple \`.md\` files** as tabs (or drag & drop them onto this window).\n- **Viewer / Edit** mode switch in the top bar (startup mode is stored in \`md-editor.ini\`).\n- **Save (\`Ctrl+S\`)** overwrites the opened file directly; **Save As (\`Ctrl+Shift+S\`)** saves to a new file.\n- **Right-click any tab** to copy file name, full path, folder path, or open the containing folder.\n- Enable **Windows \`.md\` file association** from **Settings** (no admin rights required).\n`,
     });
     state.activeTabId = welcome.id;
   }

@@ -1,4 +1,4 @@
-const LS_KEY = 'md_viewer_go_session_v1';
+const LS_KEY = 'md_editor_go_session_v1';
 
 let idCounter = 1;
 function nextId() {

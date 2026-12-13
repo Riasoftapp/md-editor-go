@@ -25,8 +25,8 @@ func main() {
 	var mainWindow *application.WebviewWindow
 
 	app = application.New(application.Options{
-		Name:        "MD Viewer",
-		Description: "Portable multi-tab Markdown Viewer and Editor",
+		Name:        "MD Editor",
+		Description: "Portable multi-tab Markdown Editor and Viewer",
 		Services: []application.Service{
 			application.NewService(appService),
 		},
@@ -34,7 +34,7 @@ func main() {
 			Handler: application.AssetFileServerFS(frontendFS),
 		},
 		SingleInstance: &application.SingleInstanceOptions{
-			UniqueID: "net.riasoft.md-viewer-go",
+			UniqueID: "net.riasoft.md-editor-go",
 			OnSecondInstanceLaunch: func(data application.SecondInstanceData) {
 				if mainWindow != nil {
 					mainWindow.Restore()
@@ -50,7 +50,7 @@ func main() {
 	})
 
 	mainWindow = app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Title:          "MD Viewer",
+		Title:          "MD Editor",
 		Width:          1280,
 		Height:         820,
 		MinWidth:       720,
