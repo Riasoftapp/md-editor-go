@@ -84,6 +84,7 @@ let currentConfig = { startupType: 'viewer', language: 'english' };
 let pendingLanguage = 'english';
 let saveSessionTimer = null;
 let toastTimer = null;
+let contextMenuTabId = null;
 
 // DOM references
 const el = {
@@ -118,6 +119,7 @@ const el = {
   statusWords: document.getElementById('status-words'),
   statusChars: document.getElementById('status-chars'),
   toast: document.getElementById('toast'),
+  tabContextMenu: document.getElementById('tab-context-menu'),
   // Settings modal
   modalSettings: document.getElementById('modal-settings'),
   settingsLangInput: document.getElementById('settings-lang-input'),
@@ -251,6 +253,11 @@ function renderTabs() {
     item.appendChild(closeBtn);
 
     item.addEventListener('click', () => switchToTab(tab.id));
+    item.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openTabContextMenu(tab, e.clientX, e.clientY);
+    });
     item.addEventListener('auxclick', (e) => {
       if (e.button === 1) {
         e.preventDefault();
@@ -652,14 +659,77 @@ function initResizer() {
   });
 }
 
+function hideTabContextMenu() {
+  contextMenuTabId = null;
+  el.tabContextMenu.classList.add('hidden');
+}
+
+function openTabContextMenu(tab, clientX, clientY) {
+  contextMenuTabId = tab.id;
+  const hasDiskPath = Boolean(tab.filePath);
+
+  el.tabContextMenu.querySelectorAll('[data-tab-action]').forEach((btn) => {
+    const act = btn.getAttribute('data-tab-action');
+    btn.disabled = act !== 'copy-name' && !hasDiskPath;
+  });
+
+  el.menuDropdown.classList.add('hidden');
+  el.tabContextMenu.classList.remove('hidden');
+
+  const menuRect = el.tabContextMenu.getBoundingClientRect();
+  const maxX = Math.max(8, window.innerWidth - menuRect.width - 8);
+  const maxY = Math.max(8, window.innerHeight - menuRect.height - 8);
+  el.tabContextMenu.style.left = `${Math.min(clientX, maxX)}px`;
+  el.tabContextMenu.style.top = `${Math.min(clientY, maxY)}px`;
+}
+
 function bindEvents() {
   // Dropdown toggle
   el.btnMenu.addEventListener('click', (e) => {
     e.stopPropagation();
+    hideTabContextMenu();
     el.menuDropdown.classList.toggle('hidden');
   });
   document.addEventListener('click', () => {
     el.menuDropdown.classList.add('hidden');
+    hideTabContextMenu();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      el.menuDropdown.classList.add('hidden');
+      hideTabContextMenu();
+    }
+  });
+  el.tabsList.addEventListener('scroll', hideTabContextMenu);
+
+  // Tab right-click context menu actions
+  el.tabContextMenu.addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-tab-action]');
+    if (!btn || btn.disabled) return;
+    const action = btn.getAttribute('data-tab-action');
+    const tab = state.tabs.find((x) => x.id === contextMenuTabId);
+    hideTabContextMenu();
+    if (!tab) return;
+
+    try {
+      if (action === 'copy-name') {
+        const name = tab.filePath ? basename(tab.filePath) : tab.title;
+        await platform.copyText(name);
+        showToast(`Copied: ${name}`);
+      } else if (action === 'copy-path' && tab.filePath) {
+        await platform.copyText(tab.filePath);
+        showToast(`Copied: ${tab.filePath}`);
+      } else if (action === 'copy-dir' && tab.filePath) {
+        const dir = getDirOf(tab.filePath);
+        await platform.copyText(dir);
+        showToast(`Copied: ${dir}`);
+      } else if (action === 'open-dir' && tab.filePath) {
+        await platform.openContainingFolder(tab.filePath);
+      }
+    } catch (err) {
+      console.error('Tab context action failed:', err);
+      showToast(`Action failed: ${err}`);
+    }
   });
 
   // Menu actions

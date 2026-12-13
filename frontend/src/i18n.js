@@ -45,6 +45,10 @@ export const DEFAULT_STRINGS = {
   'search.no_term': 'Please enter a search term.',
   'status.words': 'Words',
   'status.chars': 'Chars',
+  'tab.copy_name': 'Copy File Name',
+  'tab.copy_path': 'Copy Full Path',
+  'tab.copy_dir': 'Copy Folder Path',
+  'tab.open_dir': 'Open Containing Folder',
 };
 
 let currentStrings = { ...DEFAULT_STRINGS };

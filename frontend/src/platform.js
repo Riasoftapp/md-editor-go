@@ -94,6 +94,33 @@ export const platform = {
     return safeCall(() => AppService.UnregisterFileAssociation(), undefined);
   },
 
+  async copyText(text) {
+    try {
+      if (isWailsRuntime()) {
+        await AppService.CopyText(text);
+        return;
+      }
+    } catch {
+      // fall through to browser clipboard
+    }
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+  },
+
+  async openContainingFolder(filePath) {
+    return safeCall(() => AppService.OpenContainingFolder(filePath), undefined);
+  },
+
   onFilesOpen(callback) {
     return Events.On('files:open', (event) => {
       let data = event?.data;

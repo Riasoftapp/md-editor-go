@@ -5,6 +5,8 @@ package main
 import (
 	"fmt"
 	"os"
+	"os/exec"
+	"path/filepath"
 	"strings"
 	"syscall"
 
@@ -151,4 +153,20 @@ func unregisterFileAssociationPlatform() error {
 
 	notifyShellAssocChanged()
 	return nil
+}
+
+func openContainingFolderPlatform(filePath string) error {
+	abs, err := filepath.Abs(filePath)
+	if err != nil {
+		abs = filePath
+	}
+	if _, err := os.Stat(abs); err == nil {
+		// Opens Explorer and highlights the file directly
+		return exec.Command("explorer.exe", "/select,"+abs).Start()
+	}
+	dir := filepath.Dir(abs)
+	if info, err := os.Stat(dir); err == nil && info.IsDir() {
+		return exec.Command("explorer.exe", dir).Start()
+	}
+	return fmt.Errorf("folder not found: %s", dir)
 }

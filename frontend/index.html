@@ -225,6 +225,27 @@
     <!-- Toast Notification -->
     <div id="toast" class="toast hidden"></div>
 
+    <!-- Tab Right-Click Context Menu -->
+    <div id="tab-context-menu" class="dropdown-menu context-menu hidden" role="menu">
+      <button class="dropdown-item" data-tab-action="copy-name">
+        <i data-lucide="file-text"></i>
+        <span data-i18n="tab.copy_name">Copy File Name</span>
+      </button>
+      <button class="dropdown-item" data-tab-action="copy-path">
+        <i data-lucide="link"></i>
+        <span data-i18n="tab.copy_path">Copy Full Path</span>
+      </button>
+      <button class="dropdown-item" data-tab-action="copy-dir">
+        <i data-lucide="folder-input"></i>
+        <span data-i18n="tab.copy_dir">Copy Folder Path</span>
+      </button>
+      <div class="dropdown-sep"></div>
+      <button class="dropdown-item" data-tab-action="open-dir">
+        <i data-lucide="folder-open"></i>
+        <span data-i18n="tab.open_dir">Open Containing Folder</span>
+      </button>
+    </div>
+
     <!-- Status Bar -->
     <footer class="statusbar">
       <div class="status-left">

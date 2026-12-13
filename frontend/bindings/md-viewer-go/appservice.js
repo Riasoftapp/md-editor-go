@@ -18,6 +18,14 @@ export function BrowseLangFile() {
 }
 
 /**
+ * @param {string} text
+ * @returns {$CancellablePromise<void>}
+ */
+export function CopyText(text) {
+    return $Call.ByID(2203545872, text);
+}
+
+/**
  * @param {$models.ExportNote[]} notes
  * @returns {$CancellablePromise<string>}
  */
@@ -65,6 +73,14 @@ export function ImportFolderDialog() {
  */
 export function LoadLangFile(langName) {
     return $Call.ByID(3797252344, langName);
+}
+
+/**
+ * @param {string} filePath
+ * @returns {$CancellablePromise<void>}
+ */
+export function OpenContainingFolder(filePath) {
+    return $Call.ByID(1291880786, filePath);
 }
 
 /**

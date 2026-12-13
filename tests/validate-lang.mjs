@@ -52,6 +52,10 @@ const EXPECTED_KEYS = [
   'search.no_term',
   'status.words',
   'status.chars',
+  'tab.copy_name',
+  'tab.copy_path',
+  'tab.copy_dir',
+  'tab.open_dir',
 ];
 
 const files = readdirSync(root).filter(f => f.endsWith('.lang'));

@@ -44,3 +44,7 @@ search.placeholder=İçerik ara...
 search.no_term=Lütfen bir arama terimi girin.
 status.words=Kelimeler
 status.chars=Karakterler
+tab.copy_name=Dosya Adını Kopyala
+tab.copy_path=Tam Yolu Kopyala
+tab.copy_dir=Klasör Yolunu Kopyala
+tab.open_dir=Bulunduğu Klasörü Aç

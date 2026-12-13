@@ -459,3 +459,20 @@ func (s *AppService) RegisterFileAssociation() error {
 func (s *AppService) UnregisterFileAssociation() error {
 	return unregisterFileAssociationPlatform()
 }
+
+func (s *AppService) CopyText(text string) error {
+	if s.app == nil {
+		return errors.New("app not initialized")
+	}
+	if !s.app.Clipboard.SetText(text) {
+		return errors.New("failed to set clipboard text")
+	}
+	return nil
+}
+
+func (s *AppService) OpenContainingFolder(filePath string) error {
+	if strings.TrimSpace(filePath) == "" {
+		return errors.New("file has no path on disk")
+	}
+	return openContainingFolderPlatform(filePath)
+}

@@ -44,3 +44,7 @@ search.placeholder=Chercher du contenu...
 search.no_term=Veuillez entrer un terme de recherche.
 status.words=Mots
 status.chars=Caractères
+tab.copy_name=Copier le Nom du Fichier
+tab.copy_path=Copier le Chemin Complet
+tab.copy_dir=Copier le Dossier
+tab.open_dir=Ouvrir le Dossier Conteneur

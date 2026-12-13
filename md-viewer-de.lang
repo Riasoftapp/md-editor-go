@@ -44,3 +44,7 @@ search.placeholder=Inhalt durchsuchen...
 search.no_term=Bitte geben Sie einen Suchbegriff ein.
 status.words=Wörter
 status.chars=Zeichen
+tab.copy_name=Dateinamen Kopieren
+tab.copy_path=Vollständigen Pfad Kopieren
+tab.copy_dir=Ordnerpfad Kopieren
+tab.open_dir=Enthaltenden Ordner Öffnen

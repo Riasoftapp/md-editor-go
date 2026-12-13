@@ -243,8 +243,19 @@ html, body {
   cursor: pointer;
 }
 
-.dropdown-item:hover {
+.dropdown-item:hover:not(:disabled) {
   background: var(--surface-hover);
+}
+
+.dropdown-item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.context-menu {
+  position: fixed;
+  z-index: 450;
+  min-width: 220px;
 }
 
 .dropdown-item svg {

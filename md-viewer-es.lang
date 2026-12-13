@@ -44,3 +44,7 @@ search.placeholder=Buscar contenido...
 search.no_term=Por favor, introduzca un término de búsqueda.
 status.words=Palabras
 status.chars=Caracteres
+tab.copy_name=Copiar Nombre de Archivo
+tab.copy_path=Copiar Ruta Completa
+tab.copy_dir=Copiar Ruta de Carpeta
+tab.open_dir=Abrir Carpeta Contenedora

@@ -44,3 +44,7 @@ search.placeholder=Contenta quaerere...
 search.no_term=Quaesitum verbum inducas.
 status.words=Verba
 status.chars=Litterae
+tab.copy_name=Nomen Fasciculi Exscribere
+tab.copy_path=Viam Plenam Exscribere
+tab.copy_dir=Viam Thecae Exscribere
+tab.open_dir=Thecam Continentem Aperire
