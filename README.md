@@ -1,56 +1,114 @@
-# md-editor-go — Portable Masaüstü Markdown Düzenleyici ve Görüntüleyici
+# MD Editor (`md-editor-go`)
 
-**Go + Wails v3 + CodeMirror 6** ile geliştirilmiş, **Tauri/Rust ve Vite/npm derlemesi gerektirmeyen**, tamamen çevrimdışı (offline) çalışan, hafif ve taşınabilir Windows masaüstü Markdown uygulaması.
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Go](https://img.shields.io/badge/Go-1.26+-00ADD8?logo=go&logoColor=white)](https://go.dev/)
+[![Wails v3](https://img.shields.io/badge/Wails-v3-red)](https://wails.io/)
 
-## Mimari (Sıfır Vite / Sıfır npm Build)
+**Language:** English | [Türkçe](README.tr.md)
 
-- `frontend/index.html` + `frontend/src/*.js` + `frontend/src/styles.css` — Saf HTML/CSS/JS ve yerleşik tarayıcı Import Map
-- `frontend/vendor/` — Yerel çevrimdışı kütüphaneler (`CodeMirror 6`, `marked`, `DOMPurify`, `lucide`, `@wailsio/runtime`)
-- `main.go` — `//go:embed all:frontend` ile doğrudan tek `.exe` içine gömer; derleme için yalnızca Go + Wails v3 yeterlidir.
+> **Origin & Fork Attribution:**
+> Originally inspired by and forked from [ThinkerDan/browser-markdown-editor](https://github.com/ThinkerDan/browser-markdown-editor), then previously ported to Tauri v2 + Rust in [Riasoftapp/md-editor](https://github.com/Riasoftapp/md-editor).
+> This repository (`md-editor-go`) is a clean ground-up rewrite in **Go + Wails v3 + CodeMirror 6**, removing both **Rust/Tauri** and **Vite/npm** build chains for a fast, zero-bundler, 100% offline portable desktop app.
 
-## Temel Özellikler
+---
 
-- **Çoklu `.md` Sekme (Tab) + Tek Örnek (Single Instance):** Birden fazla `.md`/`.txt` dosyasını sekme olarak açar. Uygulama zaten açıkken Windows Gezgini’nden başka bir `.md` dosyasına çift tıkladığınızda yeni pencere açmak yerine mevcut pencerede yeni sekme olarak açar.
-- **Sekme Sağ Tık Menüsü:** Dosya adını kopyala, tam yolu kopyala, klasör yolunu kopyala, bulunduğu klasörü Windows Gezgini’nde dosya seçili olarak aç.
-- **Windows `.md` Dosya İlişkisi:** **Ayarlar → Windows .md Dosya İlişkisi** üzerinden tek tıkla yönetici yetkisi gerekmeden (`HKCU`) `.md` ve `.markdown` dosyaları için varsayılan uygulama olarak kaydedilebilir veya kaldırılabilir.
-- **Seçilebilir Başlangıç Modu (Viewer / Edit):** Varsayılan olarak **Viewer** (tam ekran okuma) modunda açılır; üst çubuktan tek tıkla **Edit** (bölünmüş ekran) moduna geçilebilir. Tercih `md-editor.ini` dosyasında (exe yanında, portable) saklanır.
-- **Gerçek Kaydet (`Ctrl+S`) ve Farklı Kaydet (`Ctrl+Shift+S`):** Diskten açılan dosyada `Save` doğrudan mevcut dosyanın üzerine yazar; `Save As` yeni bir dosyaya kaydeder. Kaydedilmemiş sekmelerde sarı nokta göstergesi ve kapatma uyarısı vardır.
-- **CodeMirror 6 Düzenleyici:** Markdown sözdizimi renklendirme, satır numaraları, çoklu imleç, yerleşik Bul/Değiştir (`Ctrl+F`), otomatik eşleştirme ve sekme bazlı geri al/yinele geçmişi.
-- **%100 Çevrimdışı & Güvenli:** `marked`, `DOMPurify` (XSS koruması) ve `lucide` ikonları yerel olarak gömülüdür; internet bağlantısı gerekmez.
-- **Çoklu Dil Desteği:** İngilizce yerleşik + harici `.lang` dosyaları (`tr`, `de`, `es`, `fr`, `it`, `la`).
+## Features
 
-## Derleme ve Test
+- **Multi-Tab `.md` Management + Single Instance:** Open multiple `.md` / `.markdown` / `.txt` files as tabs. When already running, double-clicking another `.md` file in Windows Explorer brings the existing window to the foreground and opens the file in a new tab (or focuses it if already open).
+- **Native Windows `.md` File Association:** One-click **Set as Default for .md / Remove Association** inside Settings using `HKCU\Software\Classes` (no administrator rights required, works with portable `.exe`).
+- **Configurable Startup Mode (Viewer / Edit):** Opens in **Viewer** (distraction-free full-screen preview) or **Edit** (split-pane CodeMirror 6 + live preview) mode based on portable `md-editor.ini` stored next to the `.exe`. Instant toggle via top bar or `Ctrl+Shift+E`.
+- **Direct Save (`Ctrl+S`) & Save As (`Ctrl+Shift+S`):** Tracks each tab's file path and dirty state (`•` / `*`). `Save` overwrites disk-backed files directly without extra dialogs; `Save As` saves to a new file and rebinds the tab. Unsaved changes prompt before closing.
+- **Tab Right-Click Context Menu:**
+  - Copy File Name
+  - Copy Full Path
+  - Copy Folder Path
+  - Open Containing Folder (opens Windows Explorer with the file highlighted via `explorer.exe /select`)
+- **CodeMirror 6 Editor:** Markdown syntax highlighting, line numbers, active line highlight, multiple cursors, per-tab undo/redo history, built-in Find & Replace (`Ctrl+F`), bracket auto-closing, and formatting toolbar.
+- **100% Offline & Secure Preview:** Powered by locally bundled `marked` (GFM), `DOMPurify` (XSS sanitization), and `lucide` SVG icons — zero CDN requests.
+- **Note Organization & File Tools:** Collapsible sidebar, pinning, sorting, `#tag` filtering, global search across open tabs, drag & drop files/folders, recursive folder import, and Export All Notes as `.zip`.
+- **Light & Dark Theme:** Clean Slate light/dark palettes using native system fonts (`Segoe UI`, `Cascadia Code` / `Consolas`).
+- **Multi-Language Support:** Built-in English plus 6 external `.lang` files (`tr`, `de`, `es`, `fr`, `it`, `la`).
+
+---
+
+## Architecture (Zero Vite / Zero npm Build)
+
+```text
+md-editor-go/
+├── main.go                    # Wails v3 app, SingleInstance, FileDrop, //go:embed all:frontend
+├── app_service.go             # Go backend service (files, dialogs, folder walk, ZIP, INI, clipboard)
+├── assoc_windows.go           # Windows HKCU .md association & Explorer /select
+├── assoc_other.go             # Linux/macOS platform hooks
+├── build.ps1                  # One-command portable Windows build (~2s, Go only)
+├── clean-legacy-md-assoc.ps1  # Optional cleanup for legacy Tauri .md registry entries
+├── md-editor-*.lang           # External language packs (tr, de, es, fr, it, la)
+├── tests/validate-lang.mjs    # Language file key validator
+└── frontend/
+    ├── index.html             # Pure HTML + native <script type="importmap">
+    ├── src/                   # Modular Vanilla ES6+ JS & CSS3 (no framework, no bundler)
+    ├── vendor/                # Offline local ESM bundles (CodeMirror 6, marked, DOMPurify, lucide, Wails runtime)
+    └── bindings/              # Auto-generated Wails v3 JS bindings
+```
+
+---
+
+## Build & Run
+
+### Prerequisites (Windows)
+- [Go 1.26+](https://go.dev/)
+- [Wails v3 CLI](https://wails.io/): `go install github.com/wailsapp/wails/v3/cmd/wails3@latest`
+- Windows 10/11 (WebView2 Runtime)
+
+### Commands
 
 ```powershell
-# Portable bin\md-editor.exe derle
+# Build portable bin\md-editor.exe (~11.7 MB) + copy .lang files
 powershell -ExecutionPolicy Bypass -File .\build.ps1
 
-# Go birim testleri
+# Run Go unit tests
 go test -v ./...
 
-# Dil dosyalarını doğrula
+# Validate all .lang files (requires Node.js only for the test script)
 node .\tests\validate-lang.mjs
+```
 
-# (İsteğe bağlı) Eski Tauri Markdown Editor .md kayıt defteri kalıntılarını temizle
+### Linux Build
+The same Go + frontend codebase builds on Linux (using WebKitGTK):
+
+```bash
+sudo apt install libgtk-3-dev libwebkit2gtk-4.1-dev gcc pkg-config
+go build -tags production -o bin/md-editor .
+```
+
+---
+
+## Keyboard Shortcuts
+
+| Shortcut | Action |
+| :--- | :--- |
+| `Ctrl+O` | Open Files (multi-select) |
+| `Ctrl+S` | Save (overwrite directly) |
+| `Ctrl+Shift+S` | Save As |
+| `Ctrl+N` | New Note Tab |
+| `Ctrl+W` | Close Active Tab |
+| `Ctrl+F` | Find / Replace |
+| `Ctrl+B` / `Ctrl+I` | Bold / Italic |
+| `Ctrl+Shift+E` | Toggle Viewer / Edit Mode |
+
+---
+
+## Migrating from Legacy Tauri `Markdown Editor`
+
+If you previously associated `.md` files with the older Tauri `Markdown Editor` (`C:\myapps\md-editor\md-editor.exe`), run the cleanup script once (no admin required):
+
+```powershell
 powershell -ExecutionPolicy Bypass -File .\clean-legacy-md-assoc.ps1
 ```
 
-## Eski Tauri `.md` İlişkisini Temizleme Adımı
+Then open `bin\md-editor.exe` → **Settings** → **Set as Default for .md**.
 
-Sistemde daha önce eski Tauri `Markdown Editor` (`C:\myapps\md-editor\md-editor.exe`) çalıştırıldıysa, Windows’un `md_auto_file` ve `MuiCache` kayıtları "Birlikte Aç" listesinde iki adet uygulama görünmesine yol açabilir. Bunu tek seferde temizlemek için:
+---
 
-1. `.\clean-legacy-md-assoc.ps1` betiğini çalıştırın *(yönetici yetkisi gerekmez)*.
-2. Yeni `bin\md-editor.exe`’yi açıp **Ayarlar → `Set as Default for .md`** butonuna tıklayın.
+## License
 
-## Kısayollar
-
-| Kısayol | İşlem |
-| :--- | :--- |
-| `Ctrl+O` | Dosya Aç (çoklu seçim) |
-| `Ctrl+S` | Kaydet (doğrudan üstüne yaz) |
-| `Ctrl+Shift+S` | Farklı Kaydet (Save As) |
-| `Ctrl+N` | Yeni Not Sekmesi |
-| `Ctrl+W` | Aktif Sekmeyi Kapat |
-| `Ctrl+F` | Bul / Değiştir |
-| `Ctrl+B` / `Ctrl+I` | Kalın / İtalik |
-| `Ctrl+Shift+E` | Viewer ↔ Edit Modu Geçişi |
+MIT License — see [LICENSE](LICENSE). Based on [ThinkerDan/browser-markdown-editor](https://github.com/ThinkerDan/browser-markdown-editor).
